@@ -1,0 +1,38 @@
+<Window x:Class="KSubs.JanelaBusca"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KSubs"
+        Title="K-Subs" Width="1000" Height="760" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Texto}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Grid Margin="28,20,28,20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Cabeçalho -->
+    <StackPanel Margin="0,0,0,16">
+      <TextBlock x:Name="txtTitulo" Style="{StaticResource TituloPagina}" Text="Procurando legenda..."/>
+      <TextBlock x:Name="txtInfo" Style="{StaticResource SubPagina}"/>
+      <TextBlock x:Name="txtArquivo" FontSize="12" Foreground="{StaticResource Texto3}" Margin="0,4,0,0"
+                 TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+
+    <local:PainelBusca x:Name="painel" Grid.Row="1"/>
+
+    <!-- Rodapé -->
+    <DockPanel Grid.Row="2" Margin="0,16,0,0" LastChildFill="False">
+      <TextBlock x:Name="txtRodape" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12.5"
+                 Foreground="{StaticResource Texto3}"/>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Style="{StaticResource BtnSec}" Content="Abrir o K-Subs" Click="AbrirApp_Click"/>
+        <Button Style="{StaticResource BtnSec}" Content="Ver no site" Margin="8,0,0,0" Click="Site_Click"/>
+        <Button x:Name="btnFechar" Style="{StaticResource BtnSec}" Content="Fechar" Margin="8,0,0,0" MinWidth="96"
+                Click="Fechar_Click" IsCancel="True"/>
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</Window>

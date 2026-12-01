@@ -1,0 +1,170 @@
+<UserControl x:Class="KSubs.PainelBusca"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource Texto}" AllowDrop="True">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ModeloLegenda">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="44"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid VerticalAlignment="Top" Margin="0,1,0,0">
+          <TextBlock x:Name="pontos" Text="{Binding Pontos}" FontSize="12" FontWeight="SemiBold"
+                     Foreground="{StaticResource Texto3}" ToolTip="Pontuação de compatibilidade"/>
+          <TextBlock x:Name="marca" Text="&#xE73E;" FontFamily="{StaticResource Icones}" FontSize="16"
+                     Foreground="{StaticResource Verde}" Visibility="Collapsed" ToolTip="Baixada"/>
+        </Grid>
+
+        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+          <TextBlock Text="{Binding Release}" TextTrimming="CharacterEllipsis" ToolTip="{Binding NomeCompleto}"/>
+          <TextBlock Text="{Binding Detalhe}" FontSize="12.5" Foreground="{StaticResource Texto2}" Margin="0,2,0,0"
+                     TextTrimming="CharacterEllipsis"/>
+          <ItemsControl ItemsSource="{Binding Pilulas}" ItemTemplate="{StaticResource ModeloPilula}" Margin="0,6,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+
+        <Button x:Name="botao" Grid.Column="2" Style="{StaticResource BtnMini}" Content="{Binding TextoBotao}"
+                VerticalAlignment="Center" Click="BaixarLinha_Click" MinWidth="86"/>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Baixada}" Value="True">
+          <Setter TargetName="pontos" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="marca" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Melhor}" Value="True">
+          <Setter TargetName="botao" Property="Background" Value="{StaticResource Acento}"/>
+          <Setter TargetName="botao" Property="Foreground" Value="White"/>
+          <Setter TargetName="botao" Property="FontWeight" Value="SemiBold"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <!-- Vídeo (só na tela inicial): arrastar e soltar ou escolher -->
+    <Grid x:Name="cartaoArquivo" Margin="0,0,0,12" Visibility="Collapsed">
+      <Rectangle x:Name="bordaArquivo" RadiusX="12" RadiusY="12" Fill="{StaticResource FundoCartao}"
+                 Stroke="#4A4A4F" StrokeThickness="1.2" StrokeDashArray="5 3"/>
+      <Grid Margin="16,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border Width="40" Height="40" CornerRadius="10" Background="#17304D" VerticalAlignment="Center">
+          <TextBlock x:Name="icArquivo" Text="&#xE714;" FontFamily="{StaticResource Icones}" FontSize="18"
+                     Foreground="{StaticResource PilAzulTexto}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+          <TextBlock x:Name="txtArquivoTitulo" Text="Arraste um vídeo para cá" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="txtArquivoInfo" Style="{StaticResource Dica}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                     Text="Com o arquivo, o K-Subs acha a legenda feita exatamente para ele e salva com o nome certo."/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="btnRemoverArquivo" Style="{StaticResource BtnMini}" Content="Remover" Visibility="Collapsed"
+                  Click="RemoverArquivo_Click"/>
+          <Button Style="{StaticResource BtnMini}" Content="Escolher vídeo..." Margin="8,0,0,0" Click="EscolherArquivo_Click"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- Busca -->
+    <Border Grid.Row="1" Style="{StaticResource Cartao}" Padding="12,10">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MinWidth="150"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="txtTitulo" Style="{StaticResource CampoBusca}" Tag="Título do filme ou série" KeyDown="Campo_KeyDown"/>
+        <TextBox x:Name="txtTemporada" Grid.Column="1" Style="{StaticResource CampoDica}" Tag="Temp." Width="58" Margin="8,0,0,0"
+                 KeyDown="Campo_KeyDown" ToolTip="Temporada (séries)"/>
+        <TextBox x:Name="txtEpisodio" Grid.Column="2" Style="{StaticResource CampoDica}" Tag="Ep." Width="52" Margin="6,0,0,0"
+                 KeyDown="Campo_KeyDown" ToolTip="Episódio (séries)"/>
+        <TextBox x:Name="txtAno" Grid.Column="3" Style="{StaticResource CampoDica}" Tag="Ano" Width="62" Margin="6,0,0,0"
+                 KeyDown="Campo_KeyDown" ToolTip="Ano (filmes)"/>
+        <ComboBox x:Name="cmbIdioma" Grid.Column="4" Width="186" Margin="8,0,0,0" ToolTip="Idioma da legenda"/>
+        <Button x:Name="btnBuscar" Grid.Column="5" Content="Buscar" Margin="8,0,0,0" Padding="18,7" Click="Buscar_Click"/>
+      </Grid>
+    </Border>
+
+    <!-- Status -->
+    <Border Grid.Row="2" Style="{StaticResource Cartao}" Padding="16,11" Margin="0,12,0,0">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="icStatus" FontFamily="{StaticResource Icones}" FontSize="19" Text="&#xE721;"
+                     Foreground="{StaticResource Acento}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Name="txtStatus" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="txtStatus2" Style="{StaticResource Dica}" Visibility="Collapsed"/>
+          </StackPanel>
+          <Button x:Name="btnPasta" Grid.Column="2" Style="{StaticResource BtnMini}" Content="Mostrar na pasta"
+                  Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0" Click="Pasta_Click"/>
+        </Grid>
+        <ProgressBar x:Name="barra" IsIndeterminate="True" Margin="0,10,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Filtros e ordenação -->
+    <DockPanel Grid.Row="3" Margin="0,16,0,8" LastChildFill="False">
+      <ComboBox x:Name="cmbOrdem" DockPanel.Dock="Right" Width="196" SelectionChanged="Filtro_Changed" ToolTip="Ordenar por">
+        <ComboBoxItem Content="Melhor compatibilidade"/>
+        <ComboBoxItem Content="Mais baixadas"/>
+        <ComboBoxItem Content="Melhor nota"/>
+        <ComboBoxItem Content="Mais recentes"/>
+      </ComboBox>
+       <TextBlock x:Name="txtSecao" DockPanel.Dock="Left" Style="{StaticResource Secao}" Text="LEGENDAS"
+                 VerticalAlignment="Center" Margin="6,0,10,0"/>
+      <TextBox x:Name="txtFiltro" DockPanel.Dock="Left" Style="{StaticResource CampoBusca}" Tag="Filtrar resultados"
+               Width="190" Padding="6,4" FontSize="13" TextChanged="Filtro_Changed"/>
+      <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+        <CheckBox x:Name="chkHash" Style="{StaticResource Chip}" Content="Hash exato" Checked="Filtro_Changed" Unchecked="Filtro_Changed"
+                  ToolTip="Só legendas feitas exatamente para este arquivo"/>
+        <CheckBox x:Name="chkConfiavel" Style="{StaticResource Chip}" Content="Confiáveis" Checked="Filtro_Changed" Unchecked="Filtro_Changed"
+                  ToolTip="Só de enviadores confiáveis"/>
+        <CheckBox x:Name="chkSemIA" Style="{StaticResource Chip}" Content="Sem IA" Checked="Filtro_Changed" Unchecked="Filtro_Changed"
+                  ToolTip="Esconde traduções por IA ou automáticas"/>
+        <CheckBox x:Name="chkSemSurdos" Style="{StaticResource Chip}" Content="Sem p/ surdos" Checked="Filtro_Changed" Unchecked="Filtro_Changed"
+                  ToolTip="Esconde legendas para surdos"/>
+      </WrapPanel>
+   </DockPanel>
+
+    <!-- Lista -->
+    <Border Grid.Row="4" Style="{StaticResource Cartao}" Padding="6">
+      <Grid>
+        <ListBox x:Name="lista" ItemTemplate="{StaticResource ModeloLegenda}" MouseDoubleClick="Lista_DoubleClick"
+                 KeyDown="Lista_KeyDown"/>
+        <StackPanel x:Name="painelVazio" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
+          <TextBlock x:Name="icVazio" Text="&#xE8B7;" FontFamily="{StaticResource Icones}" FontSize="34"
+                     Foreground="{StaticResource Texto3}" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="txtVazio" Foreground="{StaticResource Texto2}" HorizontalAlignment="Center"
+                     TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420" Margin="0,10,0,0"/>
+          <Button x:Name="btnVazioSite" Style="{StaticResource BtnMini}" Content="Procurar no opensubtitles.org"
+                  HorizontalAlignment="Center" Margin="0,14,0,0" Click="Site_Click" Visibility="Collapsed"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

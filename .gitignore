@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+config.json
+historico.json
+.claude/settings.local.json

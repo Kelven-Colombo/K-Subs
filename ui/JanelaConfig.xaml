@@ -1,0 +1,34 @@
+<Window x:Class="KSubs.JanelaConfig"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KSubs"
+        Title="Configurações — K-Subs" Width="700" Height="820" MinWidth="580" MinHeight="420"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Texto}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,22,22,4">
+      <StackPanel Margin="0,0,6,0">
+        <TextBlock Text="Configurações" Style="{StaticResource TituloPagina}"/>
+        <TextBlock x:Name="txtSub" Style="{StaticResource SubPagina}" Margin="0,3,0,22"
+                   Text="Legendas do OpenSubtitles, direto do clique direito no vídeo."/>
+        <local:PainelConfig x:Name="painel"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="1" BorderBrush="{StaticResource Linha}" BorderThickness="0,1,0,0" Padding="28,14,28,18">
+      <DockPanel LastChildFill="False">
+        <TextBlock x:Name="txtVersao" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12.5" Foreground="{StaticResource Texto3}"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Style="{StaticResource BtnSec}" Content="Cancelar" MinWidth="100" IsCancel="True" Click="Cancelar_Click"/>
+          <Button Content="Salvar" MinWidth="100" Margin="8,0,0,0" IsDefault="True" Click="Salvar_Click"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>
