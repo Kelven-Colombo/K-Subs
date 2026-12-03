@@ -37,6 +37,9 @@ namespace KSubs
         public string Enviador;
         public string Url;
         public string TituloFilme;
+        /// <summary>Nome da série (só em episódios; TituloFilme é o nome do episódio).</summary>
+        public string TituloSerie;
+        public string TituloObra => !string.IsNullOrWhiteSpace(TituloSerie) ? TituloSerie : TituloFilme;
         public int? Ano;
         public int? Temporada;
         public int? Episodio;
@@ -77,7 +80,8 @@ namespace KSubs
                 Cds = (int)(a.Inteiro("nb_cd") ?? arquivos.Count),
                 Enviador = enviador.Texto("name"),
                 Url = a.Texto("url"),
-                TituloFilme = f.Texto("title"),
+                TituloFilme = System.Net.WebUtility.HtmlDecode(f.Texto("title")), // vem com "&amp;"
+                TituloSerie = System.Net.WebUtility.HtmlDecode(f.Texto("parent_title")),
                 Ano = (int?)f.Inteiro("year"),
                 Temporada = (int?)f.Inteiro("season_number"),
                 Episodio = (int?)f.Inteiro("episode_number"),

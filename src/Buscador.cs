@@ -117,6 +117,7 @@ namespace KSubs
 
             var lista = todas.Values.ToList();
             foreach (var l in lista) Ranking.Pontuar(l, c, cfg);
+            Ranking.PenalizarOutrosTitulos(lista, c.Titulo);
             return lista
                 .Where(l => l.Pontos > -2000)          // episódio errado, etc.
                 .OrderByDescending(l => l.Pontos)
@@ -151,6 +152,20 @@ namespace KSubs
         public async Task<LegendaSalva> Baixar(Legenda legenda, string pasta, string nomeBase, bool nomeExato,
             string video, IProgress<string> progresso = null)
         {
+            var idioma = Idiomas.Por(legenda.Idioma);
+            // Idioma no nome: se o usuário pediu, ou se não for pt-BR (para não sobrescrever a legenda em português)
+            var sufixo = !nomeExato && (cfg.SufixoIdioma || legenda.Idioma != "pt-br") ? "." + idioma.Sufixo : "";
+
+            // A mesma legenda pedida de novo em poucos segundos (clique duplo, menu disparado duas vezes):
+            // devolve a que acabou de ser salva em vez de gastar mais um download da cota.
+            var recente = Historico.Carregar().FirstOrDefault(h =>
+                (DateTime.Now - h.Data).TotalSeconds < 30 && h.Release == legenda.Nome &&
+                h.Arquivo != null && File.Exists(h.Arquivo) &&
+                string.Equals(Path.GetDirectoryName(h.Arquivo), pasta, StringComparison.OrdinalIgnoreCase) &&
+                Path.GetFileName(h.Arquivo).StartsWith(nomeBase + sufixo + ".", StringComparison.OrdinalIgnoreCase));
+            if (recente != null)
+                return new LegendaSalva { Caminho = recente.Arquivo, Restantes = cfg.Restantes };
+
             progresso?.Report("Pedindo o arquivo ao OpenSubtitles...");
             await GarantirLogin();
 
@@ -174,9 +189,6 @@ namespace KSubs
             if (string.IsNullOrEmpty(ext) || ext.Length > 5) ext = ".srt";
             ext = ext.ToLowerInvariant();
 
-            var idioma = Idiomas.Por(legenda.Idioma);
-            // Idioma no nome: se o usuário pediu, ou se não for pt-BR (para não sobrescrever a legenda em português)
-            var sufixo = !nomeExato && (cfg.SufixoIdioma || legenda.Idioma != "pt-br") ? "." + idioma.Sufixo : "";
             var destino = Path.Combine(pasta, nomeBase + sufixo + ext);
 
             string backup = null;
@@ -240,6 +252,59 @@ namespace KSubs
     /// <summary>Dá uma nota para cada legenda: quanto maior, mais provável que sincronize com o arquivo.</summary>
     public static class Ranking
     {
+        static readonly HashSet<string> Artigos = new HashSet<string> { "the", "a", "an", "o", "os", "as" };
+
+        /// <summary>Palavras do título, sem acento, sem artigos e sem ano: "Duna: Parte Dois (2024)" = {duna, parte, dois}.</summary>
+        static HashSet<string> PalavrasTitulo(string titulo) => new HashSet<string>(SequenciaTitulo(titulo));
+
+        /// <summary>Palavras na ordem, sem acento, sem artigos e sem ano.</summary>
+        static List<string> SequenciaTitulo(string titulo)
+        {
+            var semAcento = new string((titulo ?? "").Normalize(System.Text.NormalizationForm.FormD)
+                .Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                .ToArray());
+            return System.Text.RegularExpressions.Regex.Split(semAcento.ToLowerInvariant().Replace("&", " and "), "[^a-z0-9]+")
+                .Where(t => t.Length > 0 && !Artigos.Contains(t) && !System.Text.RegularExpressions.Regex.IsMatch(t, @"^(19|20)\d\d$"))
+                .ToList();
+        }
+
+        /// <summary>O nome do release começa com o título buscado ("Duna.Parte.Dois.2024.1080p" para "Duna Parte Dois").</summary>
+        static bool ReleaseComeca(string consulta, string release)
+        {
+            var q = SequenciaTitulo(consulta);
+            var r = SequenciaTitulo(release);
+            return q.Count > 0 && r.Count >= q.Count && q.SequenceEqual(r.Take(q.Count));
+        }
+
+        public static bool MesmoTitulo(string consulta, string obra)
+        {
+            var a = PalavrasTitulo(consulta);
+            return a.Count > 0 && a.SetEquals(PalavrasTitulo(obra));
+        }
+
+        /// <summary>
+        /// Quando alguma legenda é exatamente da obra buscada, as de obras com outro nome
+        /// ("To End All War: Oppenheimer" numa busca por "Oppenheimer") descem na lista.
+        /// Se nenhuma bate (título traduzido, nome de arquivo estranho), não mexe em nada.
+        /// </summary>
+        public static void PenalizarOutrosTitulos(List<Legenda> lista, string titulo)
+        {
+            if (string.IsNullOrWhiteSpace(titulo)) return;
+            // Obras aceitas: o título oficial bate, ou algum release dela começa com o título digitado
+            // (títulos em português: "Duna Parte Dois" aceita a obra "Dune: Part Two").
+            var aceitas = new HashSet<string>(lista
+                .Where(l => !string.IsNullOrWhiteSpace(l.TituloObra) &&
+                            (MesmoTitulo(titulo, l.TituloObra) || ReleaseComeca(titulo, l.Nome)))
+                .Select(l => l.TituloObra), StringComparer.OrdinalIgnoreCase);
+            if (aceitas.Count == 0) return;
+            foreach (var l in lista)
+            {
+                if (l.BateHash || string.IsNullOrWhiteSpace(l.TituloObra) || aceitas.Contains(l.TituloObra)) continue;
+                l.Pontos -= 150;
+                l.Motivos.Add("Outro título");
+            }
+        }
+
         public static void Pontuar(Legenda l, Consulta c, Config cfg)
         {
             l.Motivos.Clear();

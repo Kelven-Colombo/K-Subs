@@ -40,7 +40,12 @@ namespace KSubs
             try
             {
                 if (File.Exists(Arquivo))
-                    return Json.Ler<Config>(File.ReadAllText(Arquivo, Encoding.UTF8)) ?? new Config();
+                {
+                    var c = Json.Ler<Config>(File.ReadAllText(Arquivo, Encoding.UTF8)) ?? new Config();
+                    c.TokenValidade = Json.Local(c.TokenValidade);
+                    c.RestantesEm = Json.Local(c.RestantesEm);
+                    return c;
+                }
             }
             catch { /* config corrompida: recomeça do zero */ }
             return new Config();

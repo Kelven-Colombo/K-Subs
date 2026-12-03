@@ -6,6 +6,12 @@ Baixa legendas em **português do Brasil** do acervo do [OpenSubtitles](https://
 - Interface em WPF, tema escuro no mesmo padrão visual do K-Bench, nítida em qualquer escala de tela.
 - Não pede administrador: tudo fica no perfil do usuário.
 
+## Download
+
+Baixe o **KSubs.exe** do [Release mais recente](https://github.com/Kelven-Colombo/K-Subs/releases/latest). Ele é compilado e publicado automaticamente a cada atualização do código.
+
+> O Windows SmartScreen pode avisar na primeira vez, porque o .exe não tem assinatura digital: clique em **Mais informações → Executar assim mesmo**.
+
 ## Como usar
 
 1. Rode `KSubs.exe`, cole sua **API Key** do OpenSubtitles em **Configurações** e instale no menu de contexto.
@@ -70,6 +76,8 @@ Precisa do .NET SDK (8 ou superior):
 ```powershell
 .\build.ps1        # gera dist\KSubs.exe
 ```
+
+Para publicar uma versão nova, aumente o `<Version>` no `KSubs.csproj`. Cada push na `main` compila no GitHub Actions e atualiza o Release dessa versão.
 
 ## Desinstalar
 

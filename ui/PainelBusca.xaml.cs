@@ -493,25 +493,35 @@ namespace KSubs
         void RemoverArquivo_Click(object sender, RoutedEventArgs e)
         {
             Arquivo = null;
+            chkHash.IsChecked = false; // o filtro some da tela sem vídeo: não pode continuar valendo
             AtualizarCartaoArquivo();
             Atualizar();
             Status(Estado.Pronto, "Vídeo removido", "A próxima busca é só pelo título; você escolhe onde salvar a legenda.");
         }
 
-        // Arrastar e soltar (tela inicial)
-        protected override void OnDragOver(DragEventArgs e)
+        // Arrastar e soltar (tela inicial). Eventos Preview: os campos de texto recusariam o arquivo.
+        // Arrastar texto para um campo continua com o comportamento normal dele.
+        static bool TemArquivo(DragEventArgs e) => e.Data.GetDataPresent(DataFormats.FileDrop);
+
+        protected override void OnPreviewDragEnter(DragEventArgs e) => OnPreviewDragOver(e);
+
+        protected override void OnPreviewDragOver(DragEventArgs e)
         {
-            bool ok = modoTelaInicial && e.Data.GetDataPresent(DataFormats.FileDrop);
-            e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
-            if (ok) bordaArquivo.Stroke = Tema.Pincel("Acento");
+            if (!TemArquivo(e)) return;
+            e.Effects = modoTelaInicial && !ocupado ? DragDropEffects.Copy : DragDropEffects.None;
+            if (modoTelaInicial) bordaArquivo.Stroke = Tema.Pincel("Acento");
             e.Handled = true;
         }
 
-        protected override void OnDragLeave(DragEventArgs e) => bordaArquivo.Stroke = new SolidColorBrush(Color.FromRgb(0x4A, 0x4A, 0x4F));
+        protected override void OnDragLeave(DragEventArgs e) => RestaurarBorda();
 
-        protected override async void OnDrop(DragEventArgs e)
+        void RestaurarBorda() => bordaArquivo.Stroke = new SolidColorBrush(Color.FromRgb(0x4A, 0x4A, 0x4F));
+
+        protected override async void OnPreviewDrop(DragEventArgs e)
         {
-            OnDragLeave(e);
+            RestaurarBorda();
+            if (!TemArquivo(e)) return;
+            e.Handled = true;
             if (!modoTelaInicial || !(e.Data.GetData(DataFormats.FileDrop) is string[] arquivos)) return;
             var video = arquivos.FirstOrDefault(File.Exists);
             if (video != null) await AbrirArquivo(video, false);

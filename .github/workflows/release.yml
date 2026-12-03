@@ -1,0 +1,57 @@
+# A cada push na main: compila o K-Subs e publica o KSubs.exe no Release da versão do KSubs.csproj.
+# Versão nova (<Version> no .csproj) = Release novo, marcado como o mais recente.
+# Mesma versão = o .exe do Release atual é substituído pelo recém-compilado.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compilar
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Publicar Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $versao = ([xml](Get-Content KSubs.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if (-not $versao) { throw 'Versão não encontrada no KSubs.csproj' }
+          $tag = "v$versao"
+          $hash = (Get-FileHash dist/KSubs.exe -Algorithm SHA256).Hash
+          $commit = git log -1 --format=%s
+          $notas = @"
+          Baixe o **KSubs.exe**, abra e cole sua API Key do OpenSubtitles em Configurações. Não precisa instalar nada além disso (usa o .NET Framework 4.8 do Windows 10/11).
+
+          Último commit: $commit
+
+          SHA-256 do KSubs.exe: ``$hash``
+          "@ -replace '(?m)^ {10}', ''
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/KSubs.exe --clobber
+            gh release edit $tag --notes $notas
+          } else {
+            gh release create $tag dist/KSubs.exe --title "K-Subs $versao" --notes $notas --target $env:GITHUB_SHA --latest
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar o Release.' }

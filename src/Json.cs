@@ -16,6 +16,9 @@ namespace KSubs
 
         public static T Ler<T>(string texto) => Serializador.Deserialize<T>(texto);
 
+        /// <summary>O JavaScriptSerializer devolve datas em UTC; o app trabalha no horário local.</summary>
+        public static DateTime Local(DateTime d) => d.Kind == DateTimeKind.Utc ? d.ToLocalTime() : d;
+
         public static string Escrever(object obj) => Serializador.Serialize(obj);
 
         public static object Valor(this Dictionary<string, object> d, string chave) =>

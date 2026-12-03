@@ -29,7 +29,11 @@ namespace KSubs
             try
             {
                 if (File.Exists(Caminho))
-                    return Json.Ler<List<ItemHistorico>>(File.ReadAllText(Caminho, Encoding.UTF8)) ?? new List<ItemHistorico>();
+                {
+                    var lista = Json.Ler<List<ItemHistorico>>(File.ReadAllText(Caminho, Encoding.UTF8)) ?? new List<ItemHistorico>();
+                    foreach (var i in lista) i.Data = Json.Local(i.Data);
+                    return lista;
+                }
             }
             catch { }
             return new List<ItemHistorico>();

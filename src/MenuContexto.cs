@@ -49,14 +49,23 @@ namespace KSubs
             if (!string.Equals(Path.GetFullPath(atual), Path.GetFullPath(exe), StringComparison.OrdinalIgnoreCase))
             {
                 Directory.CreateDirectory(PastaInstalacao);
-                var antigo = exe + ".old";
-                try { if (File.Exists(antigo)) File.Delete(antigo); } catch { }
+                // Sobras de atualizações anteriores (as que ainda estiverem abertas ficam para a próxima)
+                foreach (var sobra in Directory.GetFiles(PastaInstalacao, "KSubs.exe*.old"))
+                    try { File.Delete(sobra); } catch { }
                 try { File.Copy(atual, exe, true); }
-                catch (IOException)
+                catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && File.Exists(exe))
                 {
                     // Versão anterior aberta: o Windows deixa renomear um .exe em uso.
+                    // Nome único, porque outra versão ainda mais antiga também pode estar aberta.
+                    var antigo = $"{exe}.{Guid.NewGuid():N}.old";
                     File.Move(exe, antigo);
-                    File.Copy(atual, exe, true);
+                    try { File.Copy(atual, exe, true); }
+                    catch
+                    {
+                        // Não deixa o menu apontando para um .exe que sumiu
+                        try { if (File.Exists(exe)) File.Delete(exe); File.Move(antigo, exe); } catch { }
+                        throw;
+                    }
                 }
             }
 

@@ -35,7 +35,7 @@ namespace KSubs
                     if (!silencioso) Aviso($"K-Subs instalado no menu de contexto.\n\n{exe}", MessageBoxImage.Information);
                     return 0;
                 }
-                catch (Exception ex) { Erro(ex); return 1; }
+                catch (Exception ex) { if (!silencioso) Erro(ex); return 1; }
             }
 
             if (lista.Remove("--desinstalar"))

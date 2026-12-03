@@ -55,6 +55,7 @@ namespace KSubs
                 case "Confiável":
                 case "Para surdos": return Pilula.Neutra(motivo);
                 case "Outro episódio":
+                case "Outro título":
                 case "Tradução automática":
                 case "Só partes estrangeiras": return Pilula.Vermelha(motivo);
             }
