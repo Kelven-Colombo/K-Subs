@@ -1,5 +1,5 @@
 # Gera recursos\icone.ico (16/20/24/32/40/48/64/256 px, quadros em PNG)
-# Desenho: quadrado escuro arredondado (tema do app) com um balão de legenda azul (#0A84FF)
+# Desenho (padrão visual): quadrado azul-noite arredondado com um balão de legenda em degradê ciano → azul da marca
 # contendo duas linhas de "texto".
 Add-Type -AssemblyName System.Drawing
 
@@ -37,9 +37,9 @@ $pngs = foreach ($t in $tamanhos) {
     # Fundo: quadrado escuro arredondado com leve degradê e borda sutil
     $m = if ($pequeno) { 0 } else { 8 * $s }
     $fundo = Novo-Arredondado $m $m ($t - 2 * $m) ($t - 2 * $m) (58 * $s)
-    $g.FillPath((Gradiente 0 $t (Cor '#3C3C42') (Cor '#1A1A1D')), $fundo)
+    $g.FillPath((Gradiente 0 $t (Cor '#1F3A80') (Cor '#0D1836')), $fundo)
     if (-not $pequeno) {
-        $borda = New-Object System.Drawing.Pen (Cor '#FFFFFF' 28), ([Math]::Max(1, 2 * $s))
+        $borda = New-Object System.Drawing.Pen (Cor '#FFFFFF' 34), ([Math]::Max(1, 2 * $s))
         $g.DrawPath($borda, $fundo)
     }
 
@@ -52,7 +52,7 @@ $pngs = foreach ($t in $tamanhos) {
         (New-Object System.Drawing.PointF ($bx + 30 * $s), ($by + $bh - 12 * $s)),
         (New-Object System.Drawing.PointF ($bx + 30 * $s), ($by + $bh + 36 * $s)),
         (New-Object System.Drawing.PointF ($bx + 82 * $s), ($by + $bh - 4 * $s))))
-    $azul = Gradiente $by ($by + $bh + 36 * $s) (Cor '#4DA3FF') (Cor '#0A6CF0')
+    $azul = Gradiente $by ($by + $bh + 36 * $s) (Cor '#4CC9F0') (Cor '#3668D6')
     $g.FillPath($azul, $balao)
     $g.FillPath($azul, $rabo)
 

@@ -38,7 +38,8 @@
           <Setter TargetName="marca" Property="Visibility" Value="Visible"/>
         </DataTrigger>
         <DataTrigger Binding="{Binding Melhor}" Value="True">
-          <Setter TargetName="botao" Property="Background" Value="{StaticResource Acento}"/>
+          <Setter TargetName="botao" Property="Background" Value="{StaticResource Principal}"/>
+          <Setter TargetName="botao" Property="BorderBrush" Value="#2EFFFFFF"/>
           <Setter TargetName="botao" Property="Foreground" Value="White"/>
           <Setter TargetName="botao" Property="FontWeight" Value="SemiBold"/>
         </DataTrigger>
@@ -57,15 +58,15 @@
 
     <!-- Vídeo (só na tela inicial): arrastar e soltar ou escolher -->
     <Grid x:Name="cartaoArquivo" Margin="0,0,0,12" Visibility="Collapsed">
-      <Rectangle x:Name="bordaArquivo" RadiusX="12" RadiusY="12" Fill="{StaticResource FundoCartao}"
-                 Stroke="#4A4A4F" StrokeThickness="1.2" StrokeDashArray="5 3"/>
+      <Rectangle x:Name="bordaArquivo" RadiusX="20" RadiusY="20" Fill="{StaticResource FundoCartao}"
+                 Stroke="{StaticResource Linha}" StrokeThickness="1.2" StrokeDashArray="5 3"/>
       <Grid Margin="16,12">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <Border Width="40" Height="40" CornerRadius="10" Background="#17304D" VerticalAlignment="Center">
+        <Border Width="40" Height="40" CornerRadius="14" Background="{StaticResource PilAzulFundo}" VerticalAlignment="Center">
           <TextBlock x:Name="icArquivo" Text="&#xE714;" FontFamily="{StaticResource Icones}" FontSize="18"
                      Foreground="{StaticResource PilAzulTexto}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>

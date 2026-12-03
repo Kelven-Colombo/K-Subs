@@ -94,7 +94,7 @@
             <TextBlock Text="Codificação do arquivo"/>
             <TextBlock Style="{StaticResource Dica}" Text="UTF-8 com BOM funciona na maioria dos players. ANSI para TVs antigas que mostram acentos errados."/>
           </StackPanel>
-          <Border Grid.Column="1" Background="{StaticResource Campo}" CornerRadius="9" Padding="3" VerticalAlignment="Center">
+          <Border Grid.Column="1" Style="{StaticResource TrilhoSegmento}">
             <StackPanel Orientation="Horizontal">
               <RadioButton x:Name="rbUtf8Bom" Style="{StaticResource Segmento}" GroupName="Cod" Content="UTF-8 BOM"/>
               <RadioButton x:Name="rbUtf8" Style="{StaticResource Segmento}" GroupName="Cod" Content="UTF-8"/>
@@ -103,6 +103,28 @@
           </Border>
         </Grid>
       </StackPanel>
+    </Border>
+
+    <!-- Aparência -->
+    <TextBlock Text="APARÊNCIA" Style="{StaticResource Secao}" Margin="6,22,0,6"/>
+    <Border Style="{StaticResource Cartao}" Padding="18,14">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBlock Text="Tema"/>
+          <TextBlock Style="{StaticResource Dica}" Text="Sistema acompanha o modo claro ou escuro do Windows."/>
+        </StackPanel>
+        <Border Grid.Column="1" Style="{StaticResource TrilhoSegmento}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="rbTemaSistema" Style="{StaticResource Segmento}" GroupName="Tema" Content="Sistema" Checked="Tema_Checked"/>
+            <RadioButton x:Name="rbTemaClaro" Style="{StaticResource Segmento}" GroupName="Tema" Content="Claro" Checked="Tema_Checked"/>
+            <RadioButton x:Name="rbTemaEscuro" Style="{StaticResource Segmento}" GroupName="Tema" Content="Escuro" Checked="Tema_Checked"/>
+          </StackPanel>
+        </Border>
+      </Grid>
     </Border>
 
     <!-- Menu de contexto -->
@@ -116,7 +138,7 @@
         <StackPanel Margin="0,0,16,0">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="Clique direito no vídeo → K-Subs" VerticalAlignment="Center"/>
-            <Border x:Name="pilMenu" CornerRadius="6" Padding="7,1,7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+            <Border x:Name="pilMenu" CornerRadius="10" Padding="7,1,7,2" Margin="10,0,0,0" VerticalAlignment="Center">
               <TextBlock x:Name="txtPilMenu" FontSize="11.5" FontWeight="SemiBold"/>
             </Border>
           </StackPanel>

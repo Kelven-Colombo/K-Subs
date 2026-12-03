@@ -65,6 +65,7 @@ namespace KSubs
             {
                 // Aberta pelo Explorer, a janela às vezes nasce atrás dele
                 Topmost = true; Activate(); Topmost = false;
+                Tema.Entrar(raiz);
                 await painel.AbrirArquivo(caminho, baixarMelhor: !modoEscolha);
             };
         }

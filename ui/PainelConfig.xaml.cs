@@ -16,6 +16,9 @@ namespace KSubs
             Tema.AplicarRecursos(this);
             InitializeComponent();
             cmbIdioma.ItemsSource = Idiomas.Todos;
+            Tema.Mudou += SincronizarTema;
+            Unloaded += (s, e) => Tema.Mudou -= SincronizarTema;
+            Loaded += (s, e) => { Tema.Mudou -= SincronizarTema; Tema.Mudou += SincronizarTema; };
         }
 
         public void Carregar(Config config)
@@ -32,12 +35,56 @@ namespace KSubs
             rbUtf8Bom.IsChecked = cfg.Codificacao != "utf8" && cfg.Codificacao != "ansi";
             rbUtf8.IsChecked = cfg.Codificacao == "utf8";
             rbAnsi.IsChecked = cfg.Codificacao == "ansi";
+            carregando = true;
+            rbTemaClaro.IsChecked = cfg.TemaApp == "claro";
+            rbTemaEscuro.IsChecked = cfg.TemaApp == "escuro";
+            rbTemaSistema.IsChecked = cfg.TemaApp != "claro" && cfg.TemaApp != "escuro";
+            carregando = false;
             icTeste.Text = "";
             txtTeste.Text = "";
             AtualizarMenu();
         }
 
         public void FocarApiKey() => txtApiKey.Focus();
+
+        bool carregando;
+
+        string TemaEscolhido => rbTemaClaro.IsChecked == true ? "claro" : rbTemaEscuro.IsChecked == true ? "escuro" : "sistema";
+
+        // O tema vale na hora e fica gravado (não depende do Salvar)
+        void Tema_Checked(object sender, RoutedEventArgs e)
+        {
+            if (carregando || rbTemaSistema == null || cfg == null) return;
+            cfg.TemaApp = TemaEscolhido;
+            try { cfg.Salvar(); } catch { }
+            Tema.Usar(cfg.TemaApp);
+        }
+
+        /// <summary>Algum campo foi mudado e não salvo?</summary>
+        public bool TemAlteracoes()
+        {
+            if (cfg == null) return false;
+            var cod = rbAnsi.IsChecked == true ? "ansi" : rbUtf8.IsChecked == true ? "utf8" : "utf8bom";
+            var codCfg = cfg.Codificacao == "utf8" || cfg.Codificacao == "ansi" ? cfg.Codificacao : "utf8bom";
+            return txtApiKey.Text.Trim() != (cfg.ApiKey ?? "")
+                || txtUsuario.Text.Trim() != (cfg.Usuario ?? "")
+                || txtSenha.Password != cfg.LerSenha()
+                || ((cmbIdioma.SelectedItem as Idioma)?.Codigo ?? "pt-br") != cfg.Idioma
+                || (chkSufixo.IsChecked == true) != cfg.SufixoIdioma
+                || (chkSurdos.IsChecked == true) != cfg.EvitarSurdos
+                || (chkPtPt.IsChecked == true) != cfg.IncluirPtPt
+                || (chkFechar.IsChecked == true) != cfg.FecharAutomaticamente
+                || cod != codCfg;
+        }
+
+        void SincronizarTema()
+        {
+            carregando = true;
+            rbTemaClaro.IsChecked = Tema.Preferencia == "claro";
+            rbTemaEscuro.IsChecked = Tema.Preferencia == "escuro";
+            rbTemaSistema.IsChecked = Tema.Preferencia == "sistema";
+            carregando = false;
+        }
 
         /// <summary>Valida e grava. Devolve false (e mostra o motivo) se não deu.</summary>
         public bool Salvar()
@@ -110,7 +157,7 @@ namespace KSubs
             icTeste.Text = ok ? "" : "";
             icTeste.Foreground = Tema.Pincel(ok ? "Verde" : "Vermelho");
             txtTeste.Text = texto;
-            txtTeste.Foreground = Tema.Pincel(ok ? "Texto" : "Vermelho");
+            txtTeste.Foreground = Tema.Pincel(ok ? "Texto" : "PilVermelhaTexto");
         }
 
         void AjudaApiKey_Click(object sender, RoutedEventArgs e)
@@ -131,7 +178,7 @@ namespace KSubs
         {
             bool instalado = MenuContexto.Instalado;
             pilMenu.Background = Tema.Pincel(instalado ? "PilVerdeFundo" : "PilNeutraFundo");
-            txtPilMenu.Foreground = Tema.Pincel(instalado ? "Verde" : "PilNeutraTexto");
+            txtPilMenu.Foreground = Tema.Pincel(instalado ? "PilVerdeTexto" : "PilNeutraTexto");
             txtPilMenu.Text = instalado ? "Instalado" : "Não instalado";
             txtMenu.Text = mensagem ?? (instalado
                 ? "No Windows 11 fica em \"Mostrar mais opções\" (ou Shift + clique direito), a menos que o menu clássico esteja ativo."

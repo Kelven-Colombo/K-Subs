@@ -35,39 +35,50 @@
 
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="240"/>
+      <ColumnDefinition x:Name="colLado" Width="240"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <!-- Barra lateral -->
+    <!-- Luz de fundo (só na área do conteúdo) -->
+    <Rectangle Fill="{StaticResource LuzFundo1}" IsHitTestVisible="False" Grid.Column="1"/>
+    <Rectangle Fill="{StaticResource LuzFundo2}" IsHitTestVisible="False" Grid.Column="1"/>
+
+    <!-- Barra lateral (escura nos dois temas) -->
     <Border Background="{StaticResource Lateral}">
-      <DockPanel Margin="16,22,16,18">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,0">
+      <DockPanel x:Name="lado" Margin="16,22,16,16">
+        <StackPanel x:Name="logo" DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,0">
           <Image Source="/KSubs;component/recursos/icone.ico" Width="38" Height="38"
                  RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
-          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="K-Subs" FontSize="24" FontWeight="Bold"/>
-            <TextBlock Text="Legendas do OpenSubtitles" FontSize="12" Foreground="{StaticResource Texto2}"/>
+          <StackPanel x:Name="logoTexto" Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="K-Subs" FontSize="20" FontWeight="Bold" Foreground="{StaticResource LadoTexto}"/>
+            <TextBlock Text="Legendas do OpenSubtitles" FontSize="12" Foreground="{StaticResource LadoTexto2}"/>
           </StackPanel>
         </StackPanel>
 
         <!-- Rodapé da barra lateral -->
         <StackPanel DockPanel.Dock="Bottom">
-          <Border Background="#2C2C2F" CornerRadius="10" Padding="12,10">
+          <Border Height="1" Background="{StaticResource LadoBorda}" Margin="4,0,4,8"/>
+          <Button x:Name="btnRecolher" Style="{StaticResource BtnLado}" Tag="&#xE76B;" Content="Recolher menu"
+                  Click="Recolher_Click" AutomationProperties.Name="Recolher menu"/>
+          <Button x:Name="btnTema" Style="{StaticResource BtnLado}" Tag="&#xE793;" Content="Tema: Sistema"
+                  Click="TemaLado_Click" AutomationProperties.Name="Trocar tema"/>
+          <Border x:Name="cartaoConta" Margin="0,8,0,0" Background="{StaticResource LadoCartao}" BorderBrush="{StaticResource LadoBorda}" BorderThickness="1"
+                  CornerRadius="14" Padding="12,10">
             <StackPanel>
               <StackPanel Orientation="Horizontal">
                 <TextBlock x:Name="icConta" Text="&#xE77B;" FontFamily="{StaticResource Icones}" FontSize="13"
-                           Foreground="{StaticResource Texto2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBlock x:Name="txtConta" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                           Foreground="{StaticResource LadoTexto2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock x:Name="txtConta" FontSize="12.5" TextTrimming="CharacterEllipsis" MaxWidth="160"
+                           Foreground="{StaticResource LadoTexto}"/>
               </StackPanel>
-              <TextBlock x:Name="txtCota" FontSize="12" Foreground="{StaticResource Texto2}" Margin="21,3,0,0" TextWrapping="Wrap"/>
+              <TextBlock x:Name="txtCota" FontSize="12" Foreground="{StaticResource LadoTexto2}" Margin="21,3,0,0" TextWrapping="Wrap"/>
             </StackPanel>
           </Border>
-          <TextBlock x:Name="txtVersao" FontSize="12" Foreground="{StaticResource Texto3}" Margin="6,12,0,0"/>
+          <TextBlock x:Name="txtVersao" FontSize="12" Foreground="{StaticResource LadoTexto2}" Margin="6,10,0,0"/>
         </StackPanel>
 
         <StackPanel Margin="0,30,0,0">
-          <TextBlock Text="Menu" Style="{StaticResource Secao}" Margin="6,0,0,8"/>
+          <TextBlock x:Name="txtMenu" Text="Menu" Style="{StaticResource Secao}" Foreground="{StaticResource LadoTexto2}" Margin="6,0,0,8"/>
           <RadioButton x:Name="navBuscar" Style="{StaticResource Nav}" Tag="&#xE721;" Content="Buscar" IsChecked="True" Checked="Nav_Checked"/>
           <RadioButton x:Name="navHistorico" Style="{StaticResource Nav}" Tag="&#xE81C;" Content="Histórico" Checked="Nav_Checked"/>
           <RadioButton x:Name="navConfig" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Configurações" Checked="Nav_Checked"/>
@@ -76,7 +87,7 @@
     </Border>
 
     <!-- Página: Buscar -->
-    <Grid x:Name="pagBuscar" Grid.Column="1" Margin="32,24,32,24">
+    <Grid x:Name="pagBuscar" Grid.Column="1" Margin="32,24,32,24" MaxWidth="1240">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
@@ -90,7 +101,7 @@
     </Grid>
 
     <!-- Página: Histórico -->
-    <Grid x:Name="pagHistorico" Grid.Column="1" Margin="32,24,32,24" Visibility="Collapsed">
+    <Grid x:Name="pagHistorico" Grid.Column="1" Margin="32,24,32,24" MaxWidth="1240" Visibility="Collapsed">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
@@ -127,7 +138,7 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
       <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,24,26,4">
-        <StackPanel Margin="0,0,6,0" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Margin="0,0,6,0" MaxWidth="860">
           <TextBlock Text="Configurações" Style="{StaticResource TituloPagina}"/>
           <TextBlock x:Name="txtConfigSub" Style="{StaticResource SubPagina}" Margin="0,3,0,22"
                      Text="Conta do OpenSubtitles, preferências das legendas e o menu de contexto do Windows."/>
@@ -146,6 +157,30 @@
             <Button Content="Salvar" MinWidth="100" Margin="8,0,0,0" Click="ConfigSalvar_Click"/>
           </StackPanel>
         </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Pergunta dentro da janela (alteração não salva) -->
+    <Grid x:Name="aviso" Grid.ColumnSpan="2" Visibility="Collapsed" PreviewKeyDown="Aviso_KeyDown" KeyboardNavigation.TabNavigation="Cycle" Background="#99050A14">
+      <Border x:Name="avisoCartao" Background="{StaticResource Elevado}" BorderBrush="{StaticResource BordaCartao}"
+              BorderThickness="1" CornerRadius="28" Padding="28,24,28,22" MaxWidth="440"
+              HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Alterações não salvas">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Border Width="36" Height="36" CornerRadius="12" Background="{StaticResource PilLaranjaFundo}">
+              <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icones}" FontSize="17" Foreground="{StaticResource PilLaranjaTexto}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="Alterações não salvas" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          </StackPanel>
+          <TextBlock Text="Você mudou as Configurações e ainda não salvou. Quer salvar antes de sair?"
+                     Foreground="{StaticResource Texto2}" TextWrapping="Wrap" Margin="0,14,0,22"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="btnAvisoCancelar" Style="{StaticResource BtnSec}" Content="Continuar editando" Click="Aviso_Click"/>
+            <Button x:Name="btnAvisoDescartar" Style="{StaticResource BtnSec}" Content="Descartar" Margin="8,0,0,0" Click="Aviso_Click"/>
+            <Button x:Name="btnAvisoSalvar" Content="Salvar" MinWidth="96" Margin="8,0,0,0" Click="Aviso_Click"/>
+          </StackPanel>
+        </StackPanel>
       </Border>
     </Grid>
   </Grid>

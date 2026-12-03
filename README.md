@@ -3,7 +3,7 @@
 Baixa legendas em **português do Brasil** do acervo do [OpenSubtitles](https://www.opensubtitles.org/pb) direto do **clique direito** no arquivo de vídeo, escolhe a que melhor combina com aquele arquivo e já salva com o nome certo (`Filme.mkv` → `Filme.srt`).
 
 - Um único `.exe` de ~230 KB, sem instalar nada (usa o .NET Framework 4.8, que já vem no Windows 10/11).
-- Interface em WPF, tema escuro no mesmo padrão visual do K-Bench, nítida em qualquer escala de tela.
+- Interface em WPF com tema claro, escuro ou do sistema (botão no pé do menu ou em Configurações), nítida em qualquer escala de tela.
 - Não pede administrador: tudo fica no perfil do usuário.
 
 ## Download
@@ -29,6 +29,7 @@ Abrindo o K-Subs pelo menu Iniciar:
 - **Filtros**: texto, só hash exato, só confiáveis, sem IA/tradução automática, sem "para surdos"; ordenar por compatibilidade, downloads, nota ou data.
 - **Histórico**: últimas legendas baixadas, com *Mostrar na pasta* e *Trocar legenda*.
 - **Configurações**: conta, idioma padrão, nome do arquivo, codificação e o menu de contexto.
+- **Menu lateral**: dá para recolher só nos ícones; o K-Subs lembra a escolha e o tema.
 
 > No Windows 11 o item fica em **Mostrar mais opções** (ou segure **Shift** ao clicar com o botão direito).
 

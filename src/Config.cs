@@ -25,6 +25,10 @@ namespace KSubs
         public bool FecharAutomaticamente { get; set; } = true;
         /// <summary>Idioma padrão das legendas (código da API).</summary>
         public string Idioma { get; set; } = "pt-br";
+        /// <summary>Aparência: sistema, claro ou escuro.</summary>
+        public string TemaApp { get; set; } = "sistema";
+        /// <summary>Menu lateral só com ícones.</summary>
+        public bool MenuRecolhido { get; set; } = false;
 
         /// <summary>Downloads restantes informados pelo último download (e quando).</summary>
         public int? Restantes { get; set; }

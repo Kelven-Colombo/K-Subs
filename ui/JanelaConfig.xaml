@@ -6,11 +6,13 @@
         WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Texto}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
-  <Grid>
+  <Grid x:Name="raiz">
     <Grid.RowDefinitions>
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
+    <Rectangle Fill="{StaticResource LuzFundo1}" IsHitTestVisible="False" Grid.RowSpan="2"/>
+    <Rectangle Fill="{StaticResource LuzFundo2}" IsHitTestVisible="False" Grid.RowSpan="2"/>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,22,22,4">
       <StackPanel Margin="0,0,6,0">

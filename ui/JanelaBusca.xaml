@@ -6,7 +6,10 @@
         WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{StaticResource Texto}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
-  <Grid Margin="28,20,28,20">
+  <Grid>
+    <Rectangle Fill="{StaticResource LuzFundo1}" IsHitTestVisible="False"/>
+    <Rectangle Fill="{StaticResource LuzFundo2}" IsHitTestVisible="False"/>
+  <Grid x:Name="raiz" Margin="28,20,28,20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
@@ -34,5 +37,6 @@
                 Click="Fechar_Click" IsCancel="True"/>
       </StackPanel>
     </DockPanel>
+  </Grid>
   </Grid>
 </Window>

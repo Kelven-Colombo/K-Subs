@@ -50,6 +50,7 @@ namespace KSubs
 
             bool escolher = lista.Remove("--escolher");
             var cfg = Config.Carregar();
+            Tema.Usar(cfg.TemaApp);
 
             if (lista.Count == 0)
             {

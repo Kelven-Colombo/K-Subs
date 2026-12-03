@@ -515,7 +515,7 @@ namespace KSubs
 
         protected override void OnDragLeave(DragEventArgs e) => RestaurarBorda();
 
-        void RestaurarBorda() => bordaArquivo.Stroke = new SolidColorBrush(Color.FromRgb(0x4A, 0x4A, 0x4F));
+        void RestaurarBorda() => bordaArquivo.Stroke = Tema.Pincel("Linha");
 
         protected override async void OnPreviewDrop(DragEventArgs e)
         {
