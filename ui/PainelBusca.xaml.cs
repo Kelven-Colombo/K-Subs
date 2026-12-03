@@ -33,6 +33,8 @@ namespace KSubs
         public event Action<string> TituloReconhecido;
         /// <summary>Uma legenda foi salva.</summary>
         public event Action<Legenda, LegendaSalva> LegendaBaixada;
+        /// <summary>Vários vídeos ou uma pasta (tela inicial): baixar em lote.</summary>
+        public event Action<IList<string>> LoteSolicitado;
 
         public PainelBusca()
         {
@@ -93,8 +95,8 @@ namespace KSubs
             if (Arquivo == null)
             {
                 icArquivo.Text = "";
-                txtArquivoTitulo.Text = "Arraste um vídeo para cá";
-                txtArquivoInfo.Text = "Com o arquivo, o K-Subs acha a legenda feita exatamente para ele e salva com o nome certo.";
+                txtArquivoTitulo.Text = "Arraste um vídeo ou uma pasta para cá";
+                txtArquivoInfo.Text = "Acha a legenda feita exatamente para o vídeo e salva com o nome certo. Com uma pasta, baixa todas.";
                 txtArquivoInfo.ToolTip = null;
                 btnRemoverArquivo.Visibility = Visibility.Collapsed;
             }
@@ -396,6 +398,13 @@ namespace KSubs
 
         void Erro(Exception ex)
         {
+            var (titulo, detalhe) = DescreverErro(ex);
+            Status(Estado.Erro, titulo, detalhe);
+        }
+
+        /// <summary>Título e detalhe de um erro, em português, para mostrar ao usuário.</summary>
+        public static (string Titulo, string Detalhe) DescreverErro(Exception ex)
+        {
             string titulo, detalhe = null;
             if (ex is ErroApi api)
             {
@@ -408,7 +417,7 @@ namespace KSubs
             else if (ex is UnauthorizedAccessException) titulo = "Sem permissão para gravar a legenda nesta pasta";
             else if (ex is IOException) { titulo = "Erro ao ler ou gravar o arquivo"; detalhe = ex.Message; }
             else { titulo = "Algo deu errado"; detalhe = ex.Message; }
-            Status(Estado.Erro, titulo, detalhe);
+            return (titulo, detalhe);
         }
 
         void Ocupado(bool sim)
@@ -483,11 +492,19 @@ namespace KSubs
             var exts = string.Join(";", MenuContexto.Extensoes.Select(x => "*" + x));
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Escolher vídeo",
+                Title = "Escolher vídeo (selecione vários para baixar em lote)",
                 Filter = $"Vídeos ({exts})|{exts}|Todos os arquivos (*.*)|*.*",
+                Multiselect = true,
             };
-            if (dlg.ShowDialog(Window.GetWindow(this)) == true)
-                await AbrirArquivo(dlg.FileName, false);
+            if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
+            if (dlg.FileNames.Length > 1) LoteSolicitado?.Invoke(dlg.FileNames);
+            else await AbrirArquivo(dlg.FileName, false);
+        }
+
+        void EscolherPasta_Click(object sender, RoutedEventArgs e)
+        {
+            var pasta = KSubs.EscolherPasta.Mostrar(Window.GetWindow(this), "Escolher a pasta com os vídeos");
+            if (pasta != null) LoteSolicitado?.Invoke(new[] { pasta });
         }
 
         void RemoverArquivo_Click(object sender, RoutedEventArgs e)
@@ -523,6 +540,7 @@ namespace KSubs
             if (!TemArquivo(e)) return;
             e.Handled = true;
             if (!modoTelaInicial || !(e.Data.GetData(DataFormats.FileDrop) is string[] arquivos)) return;
+            if (arquivos.Length > 1 || arquivos.Any(Directory.Exists)) { LoteSolicitado?.Invoke(arquivos); return; }
             var video = arquivos.FirstOrDefault(File.Exists);
             if (video != null) await AbrirArquivo(video, false);
         }

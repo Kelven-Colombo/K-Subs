@@ -65,6 +65,7 @@ namespace KSubs
             txtVersao.Text = "Versão " + Versao.Texto;
             painelBusca.Iniciar(cfg, telaInicial: true);
             painelBusca.LegendaBaixada += (l, r) => AtualizarConta();
+            painelBusca.LoteSolicitado += AbrirLote;
             painelConfig.Carregar(cfg);
             AtualizarConta();
             AtualizarBotaoTema();
@@ -179,6 +180,15 @@ namespace KSubs
         void Aviso_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape) { respostaAviso?.TrySetResult(btnAvisoCancelar); e.Handled = true; }
+        }
+
+        async void AbrirLote(System.Collections.Generic.IList<string> caminhos)
+        {
+            var aberta = Application.Current.Windows.OfType<JanelaLote>().FirstOrDefault();
+            if (aberta != null) { await aberta.Adicionar(caminhos); return; }
+            var j = new JanelaLote(cfg, caminhos);
+            j.Closed += (s, e) => AtualizarConta();
+            j.Show();
         }
 
         // ---------- Menu lateral ----------

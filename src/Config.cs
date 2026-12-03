@@ -29,6 +29,8 @@ namespace KSubs
         public string TemaApp { get; set; } = "sistema";
         /// <summary>Menu lateral só com ícones.</summary>
         public bool MenuRecolhido { get; set; } = false;
+        /// <summary>Lote: não baixa para vídeos que já têm legenda no idioma.</summary>
+        public bool LotePular { get; set; } = true;
 
         /// <summary>Downloads restantes informados pelo último download (e quando).</summary>
         public int? Restantes { get; set; }

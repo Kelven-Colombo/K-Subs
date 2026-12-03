@@ -31,6 +31,10 @@ namespace KSubs
 
         static string ChaveExtensao(string ext) => $@"Software\Classes\SystemFileAssociations\{ext}\shell\{Chave}";
 
+        // Clique direito numa pasta e no fundo de uma pasta aberta
+        static readonly string ChavePasta = $@"Software\Classes\Directory\shell\{Chave}";
+        static readonly string ChaveFundoPasta = $@"Software\Classes\Directory\Background\shell\{Chave}";
+
         public static bool Instalado
         {
             get
@@ -78,8 +82,24 @@ namespace KSubs
                     k.SetValue("MUIVerb", "K-Subs");
                     k.SetValue("Icon", icone);
                     k.SetValue("SubCommands", "");
+                    // Sem limite de 15 arquivos selecionados; todos caem numa janela só (ver Instancia)
+                    k.SetValue("MultiSelectModel", "Player");
                     Comando(k, "01baixar", "Baixar a melhor legenda", $"\"{exe}\" \"%1\"", icone, false);
                     Comando(k, "02escolher", "Escolher a legenda...", $"\"{exe}\" --escolher \"%1\"", icone, false);
+                    Comando(k, "03abrir", "Abrir o K-Subs", $"\"{exe}\"", null, true);
+                }
+            }
+
+            foreach (var (chave, arg) in new[] { (ChavePasta, "%1"), (ChaveFundoPasta, "%V") })
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(chave, false);
+                using (var k = Registry.CurrentUser.CreateSubKey(chave))
+                {
+                    k.SetValue("MUIVerb", "K-Subs");
+                    k.SetValue("Icon", icone);
+                    k.SetValue("SubCommands", "");
+                    k.SetValue("MultiSelectModel", "Player");
+                    Comando(k, "01lote", "Baixar as legendas da pasta", $"\"{exe}\" --lote \"{arg}\"", icone, false);
                     Comando(k, "03abrir", "Abrir o K-Subs", $"\"{exe}\"", null, true);
                 }
             }
@@ -109,6 +129,7 @@ namespace KSubs
                 k.SetValue("MUIVerb", texto);
                 if (icone != null) k.SetValue("Icon", icone);
                 if (separadorAntes) k.SetValue("CommandFlags", 0x20, RegistryValueKind.DWord); // ECF_SEPARATORBEFORE
+                k.SetValue("MultiSelectModel", "Player");
                 using (var c = k.CreateSubKey("command"))
                     c.SetValue("", comando);
             }
@@ -118,6 +139,8 @@ namespace KSubs
         {
             foreach (var ext in Extensoes)
                 Registry.CurrentUser.DeleteSubKeyTree(ChaveExtensao(ext), false);
+            Registry.CurrentUser.DeleteSubKeyTree(ChavePasta, false);
+            Registry.CurrentUser.DeleteSubKeyTree(ChaveFundoPasta, false);
             AvisarExplorer();
         }
 

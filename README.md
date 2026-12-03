@@ -19,6 +19,15 @@ Baixe o **KSubs.exe** do [Release mais recente](https://github.com/Kelven-Colomb
    - **Baixar a melhor legenda**: busca, escolhe sozinho e salva.
    - **Escolher a legenda...**: mostra a lista ordenada, com busca e filtros, para você escolher.
    - **Abrir o K-Subs**
+3. Vários vídeos selecionados (ou o clique direito numa **pasta**, ou no fundo de uma pasta aberta → **K-Subs → Baixar as legendas da pasta**) caem numa janela só, que baixa a melhor legenda de cada um.
+
+### Em lote
+
+- Pastas são lidas com as subpastas (temporadas). Trechos de amostra (`sample`) ficam de fora.
+- Por padrão pula os vídeos que já têm legenda no idioma, para não gastar download.
+- Cada vídeo mostra o resultado: hash exato, *conferir sincronia*, já tinha, sem legenda no site ou erro. **Escolher...** abre a lista completa daquele vídeo.
+- Se faltarem downloads no dia para todos, ele avisa antes de começar; ao chegar no limite, para e deixa o resto para depois.
+- Na tela inicial: arraste uma pasta ou vários vídeos, ou use **Pasta inteira...**.
 
 ### Tela inicial
 
@@ -66,6 +75,7 @@ Configurações em `%APPDATA%\KSubs\config.json`. A senha é criptografada com D
 KSubs.exe                         abre a tela inicial
 KSubs.exe "video.mkv"             baixa a melhor legenda
 KSubs.exe --escolher "video.mkv"  mostra a lista
+KSubs.exe --lote "pasta" [...]    baixa em lote (arquivos e pastas)
 KSubs.exe --instalar [--silencioso]
 KSubs.exe --desinstalar
 ```

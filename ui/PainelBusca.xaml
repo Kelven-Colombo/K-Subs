@@ -71,14 +71,16 @@
                      Foreground="{StaticResource PilAzulTexto}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
-          <TextBlock x:Name="txtArquivoTitulo" Text="Arraste um vídeo para cá" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="txtArquivoTitulo" Text="Arraste um vídeo ou uma pasta para cá" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
           <TextBlock x:Name="txtArquivoInfo" Style="{StaticResource Dica}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
-                     Text="Com o arquivo, o K-Subs acha a legenda feita exatamente para ele e salva com o nome certo."/>
+                     Text="Acha a legenda feita exatamente para o vídeo e salva com o nome certo. Com uma pasta, baixa todas."/>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
           <Button x:Name="btnRemoverArquivo" Style="{StaticResource BtnMini}" Content="Remover" Visibility="Collapsed"
                   Click="RemoverArquivo_Click"/>
           <Button Style="{StaticResource BtnMini}" Content="Escolher vídeo..." Margin="8,0,0,0" Click="EscolherArquivo_Click"/>
+          <Button x:Name="btnPastaLote" Style="{StaticResource BtnMini}" Content="Pasta inteira..." Margin="8,0,0,0" Click="EscolherPasta_Click"
+                  ToolTip="Baixar a legenda de todos os vídeos de uma pasta (e subpastas)"/>
         </StackPanel>
       </Grid>
     </Grid>
